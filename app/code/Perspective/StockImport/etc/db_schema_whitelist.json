@@ -1,0 +1,33 @@
+{
+    "test_stock_import_bulk": {
+        "column": {
+            "bulk_uuid": true,
+            "total": true,
+            "batches": true,
+            "created_at": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "test_stock_import_log": {
+        "column": {
+            "log_id": true,
+            "bulk_uuid": true,
+            "sku": true,
+            "warehouse_code": true,
+            "qty": true,
+            "status": true,
+            "message": true,
+            "created_at": true
+        },
+        "index": {
+            "TEST_STOCK_IMPORT_LOG_BULK_UUID_STATUS": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "TEST_STOCK_IMPORT_LOG_BULK_UUID_SKU_WAREHOUSE_CODE": true,
+            "TEST_STOCK_IMPORT_LOG_BULK_UUID_TEST_STOCK_IMPORT_BULK_BULK_UUID": true
+        }
+    }
+}

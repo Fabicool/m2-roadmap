@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Perspective\StockImport\Api\ImportSchedulerInterface" type="Perspective\StockImport\Model\ImportScheduler"/>
+    <preference for="Perspective\StockImport\Api\ImportStatusInterface" type="Perspective\StockImport\Model\ImportStatus"/>
+    <preference for="Perspective\StockImport\Api\Data\StockItemInterface" type="Perspective\StockImport\Model\Data\StockItem"/>
+    <preference for="Perspective\StockImport\Api\Data\ImportBatchInterface" type="Perspective\StockImport\Model\Data\ImportBatch"/>
+    <preference for="Perspective\StockImport\Api\Data\ScheduleResultInterface" type="Perspective\StockImport\Model\Data\ScheduleResult"/>
+    <preference for="Perspective\StockImport\Api\Data\ProgressInterface" type="Perspective\StockImport\Model\Data\Progress"/>
+    <preference for="Perspective\StockImport\Api\Data\ErrorInterface" type="Perspective\StockImport\Model\Data\Error"/>
+    <!-- Without MSI in this checkout the legacy CatalogInventory updater is used.
+         With MSI installed, swap this preference for a SourceItemsSaveInterface-based updater. -->
+    <preference for="Perspective\StockImport\Model\StockUpdaterInterface" type="Perspective\StockImport\Model\StockUpdater\StockRegistryUpdater"/>
+
+    <type name="Perspective\StockImport\Model\ImportScheduler">
+        <arguments>
+            <argument name="batchSize" xsi:type="number">200</argument>
+        </arguments>
+    </type>
+    <type name="Perspective\StockImport\Model\Validator\ItemsValidator">
+        <arguments>
+            <argument name="maxItems" xsi:type="number">5000</argument>
+        </arguments>
+    </type>
+    <type name="Perspective\StockImport\Model\Consumer">
+        <arguments>
+            <argument name="logger" xsi:type="object">Perspective\StockImport\Logger</argument>
+        </arguments>
+    </type>
+    <virtualType name="Perspective\StockImport\Logger\Handler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/stock_import.log</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Perspective\StockImport\Logger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">stockImport</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="file" xsi:type="object">Perspective\StockImport\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+</config>

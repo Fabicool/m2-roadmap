@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- Answer "202 Accepted" for the schedule endpoint without leaking HTTP concerns into the service contract. -->
+    <type name="Magento\Webapi\Controller\Rest\SynchronousRequestProcessor">
+        <plugin name="perspective_stock_import_accepted_status"
+                type="Perspective\StockImport\Plugin\Webapi\AcceptedStatusPlugin"/>
+    </type>
+</config>

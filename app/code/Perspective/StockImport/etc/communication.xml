@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Communication/etc/communication.xsd">
+    <topic name="test.stock.import" request="Perspective\StockImport\Api\Data\ImportBatchInterface">
+        <handler name="stockImportBatchHandler" type="Perspective\StockImport\Model\Consumer" method="process"/>
+    </topic>
+</config>

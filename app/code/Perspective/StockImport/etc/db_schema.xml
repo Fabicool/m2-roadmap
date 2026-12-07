@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="test_stock_import_bulk" resource="default" engine="innodb" comment="Async stock import requests">
+        <column xsi:type="varchar" name="bulk_uuid" length="36" nullable="false" comment="Bulk UUID"/>
+        <column xsi:type="int" name="total" unsigned="true" nullable="false" default="0" comment="Items in request"/>
+        <column xsi:type="smallint" name="batches" unsigned="true" nullable="false" default="0" comment="Queue messages published"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="bulk_uuid"/>
+        </constraint>
+    </table>
+    <table name="test_stock_import_log" resource="default" engine="innodb" comment="Async stock import per-item result log">
+        <column xsi:type="int" name="log_id" unsigned="true" nullable="false" identity="true" comment="Log ID"/>
+        <column xsi:type="varchar" name="bulk_uuid" length="36" nullable="false" comment="Bulk UUID"/>
+        <column xsi:type="varchar" name="sku" length="64" nullable="false" comment="SKU"/>
+        <column xsi:type="varchar" name="warehouse_code" length="64" nullable="false" comment="Warehouse (source) code"/>
+        <column xsi:type="decimal" name="qty" scale="4" precision="12" unsigned="false" nullable="false" default="0" comment="Requested qty"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" comment="success|failed"/>
+        <column xsi:type="text" name="message" nullable="true" comment="Error message"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Processed At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="log_id"/>
+        </constraint>
+        <!-- One row per item per bulk: the base of consumer idempotency (redelivery can't insert twice). -->
+        <constraint xsi:type="unique" referenceId="TEST_STOCK_IMPORT_LOG_BULK_UUID_SKU_WAREHOUSE_CODE">
+            <column name="bulk_uuid"/>
+            <column name="sku"/>
+            <column name="warehouse_code"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="TEST_STOCK_IMPORT_LOG_BULK_UUID_TEST_STOCK_IMPORT_BULK_BULK_UUID"
+                    table="test_stock_import_log" column="bulk_uuid"
+                    referenceTable="test_stock_import_bulk" referenceColumn="bulk_uuid" onDelete="CASCADE"/>
+        <index referenceId="TEST_STOCK_IMPORT_LOG_BULK_UUID_STATUS" indexType="btree">
+            <column name="bulk_uuid"/>
+            <column name="status"/>
+        </index>
+    </table>
+</schema>

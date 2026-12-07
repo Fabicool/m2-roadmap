@@ -20,3 +20,28 @@ services:
       - --explicit_defaults_for_timestamp=on
       - --performance_schema=ON
       - --optimizer_use_condition_selectivity=1
+
+  # Long-running consumer for roadmap task 1 (like age-verification-consumer in m2-pwa-repository).
+  # Restart it after code changes: warden env restart stock-import-consumer
+  stock-import-consumer:
+    image: docker.io/wardenenv/php-fpm:${PHP_VERSION:-8.4}-magento2
+    hostname: ${WARDEN_ENV_NAME}-stock-import-consumer
+    working_dir: /var/www/html
+    command:
+      - php
+      - bin/magento
+      - queue:consumers:start
+      - test.stock.import
+      - --single-thread
+    depends_on:
+      db:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+      valkey:
+        condition: service_started
+    restart: unless-stopped
+    userns_mode: host
+    volumes:
+      - ./:/var/www/html
+      - ./.warden/m2config/warden.env.php:/var/www/html/app/etc/env.php
