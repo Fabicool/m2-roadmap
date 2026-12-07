@@ -72,3 +72,7 @@ atlassian*
 /generated/*
 !/generated/.htaccess
 .DS_Store
+
+# Roadmap project: local secrets
+/auth.json
+/.warden/m2config/admin.credentials
