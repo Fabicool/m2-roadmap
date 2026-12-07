@@ -1,0 +1,22 @@
+x-volumes: &volumes
+  - ./.warden/m2config/warden.env.php:/var/www/html/app/etc/env.php
+
+services:
+  php-fpm:
+    volumes: *volumes
+    extra_hosts:
+      - roadmap.test:${TRAEFIK_ADDRESS:-0.0.0.0}
+      - app.roadmap.test:${TRAEFIK_ADDRESS:-0.0.0.0}
+  php-debug:
+    volumes: *volumes
+    extra_hosts:
+      - roadmap.test:${TRAEFIK_ADDRESS:-0.0.0.0}
+      - app.roadmap.test:${TRAEFIK_ADDRESS:-0.0.0.0}
+
+  db:
+    command:
+      - mysqld
+      - --max_allowed_packet=1024M
+      - --explicit_defaults_for_timestamp=on
+      - --performance_schema=ON
+      - --optimizer_use_condition_selectivity=1
